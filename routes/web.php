@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Main;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -14,5 +17,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('welcome');
+   
+   try{
+      DB::connection()->getPdo();
+      echo "conexão com o banco de dados realizada com sucesso!" . DB::connection()->getDatabaseName();
+   }catch(\Exception $e){
+      die("Não foi possível conectar ao banco de dados. Erro: " . $e->getMessage());
+   }
 });
+
+Route::get('/main', [Main::class, 'index']);
