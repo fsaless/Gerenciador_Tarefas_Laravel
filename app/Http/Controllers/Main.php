@@ -6,8 +6,14 @@ use Illuminate\Http\Request;
 
 class Main extends Controller
 {
-    public function index(){
-        // return view('welcome');
-         echo "Rota funcionando!";
+    public function index()
+    {
+
+        $data = [
+            'title' => 'Teste',
+            'description' => 'Descrição da Página Principal'
+        ];
+
+        return view('main', $data);
     }
 }
