@@ -26,4 +26,12 @@ class Main extends Controller
         echo "Formulário enviado!";
        
     }
+
+    public function main()
+    {
+       $data = [
+          'title' => 'Main'
+       ];
+       return view('main', $data);
+    }
 }
