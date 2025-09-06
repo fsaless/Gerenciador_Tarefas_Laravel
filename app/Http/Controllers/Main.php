@@ -10,26 +10,20 @@ class Main extends Controller
     public function index()
     {
 
-        $data = [
-            'title' => 'Teste',
-            'description' => 'Descrição da Página Principal'
-        ];
-
-        return view('main', $data);
+       echo "Rota principal funcionando!";
     }
 
-    public function users()
+    public function login()
     {
-        // $users = DB::select('SELECT * FROM users');
-        // dd($users);
+       $data = [
+          'title' => 'Login - Gestor de Tarefas'
+       ];
+       return view('login_frm', $data);
+    }
 
-        // $users = DB::table('users')->get();
-        // dd($users);
-
-        // $users = DB::table('users')->get()->toArray();
-        // echo '<pre>';
-        // print_r($users);
-
-        
+    public function login_submit(Request $request)
+    {
+        echo "Formulário enviado!";
+       
     }
 }

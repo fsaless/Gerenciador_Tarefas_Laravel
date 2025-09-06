@@ -26,5 +26,9 @@ Route::get('/', function () {
    }
 });
 
-Route::get('/main', [Main::class, 'index']);
-Route::get('/users', [Main::class, 'users']);
+Route::get('/', [Main::class, 'index'])->name('index');
+
+//Login Routes
+Route::get('/login', [Main::class, 'login'])->name('login');
+Route::post('/login_submit', [Main::class, 'login_submit'])->name('login_submit');
+
