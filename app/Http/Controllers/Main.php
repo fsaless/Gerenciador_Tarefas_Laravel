@@ -10,20 +10,35 @@ class Main extends Controller
     public function index()
     {
 
-       echo "Rota principal funcionando!";
+       $data = [
+          'title' => 'Gestor de Tarefas'
+       ];
+       return view('main', $data);
     }
 
     public function login()
     {
        $data = [
-          'title' => 'Login - Gestor de Tarefas'
+          'title' => 'Login'
        ];
        return view('login_frm', $data);
     }
 
     public function login_submit(Request $request)
     {
-        echo "Formulário enviado!";
+       
+      $request->validate([
+         'text_username' => 'required|min:3',
+         'text_password' => 'required|min:3'
+      ],
+      [
+         'text_username.required' => 'O campo Usuário é obrigatório',
+         'text_username.min' => 'O campo deve ter no mínimo 3 caracteres',
+         'text_password.required' => 'O campo Senha é obrigatório',
+         'text_password.min' => 'O campo deve ter no mínimo 3 caracteres'
+      ]);
+
+      echo "Formulário validado com sucesso!";
        
     }
 
