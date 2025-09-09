@@ -26,6 +26,9 @@ Route::middleware('CheckLogout')->group(function () {
 Route::middleware('CheckLogin')->group(function () {
    //Routes that do not require authentication
    Route::get('/', [Main::class, 'index'])->name('index');
-   Route::get('/main', [Main::class, 'main'])->name('main');
    Route::get('/logout', [Main::class, 'logout'])->name('logout');
+
+   //tasks
+   Route::get('/new_task', [Main::class, 'new_task'])->name('new_task');
+   Route::get('/new_task_submit', [Main::class, 'new_task_submit'])->name('new_task_submit');
 });

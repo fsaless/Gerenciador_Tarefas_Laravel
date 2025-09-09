@@ -17,7 +17,7 @@ class CheckLogout
     {
 
         if(session()->has('username')){
-            return redirect('index');
+            return redirect()->route('index');
         }
         return $next($request);
     }
