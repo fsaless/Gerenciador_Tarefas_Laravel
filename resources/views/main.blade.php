@@ -3,9 +3,9 @@
 @section('content')
     <div class="container ">
         <div class="row ">
-            <div class="col mb-5">
+            <div class="col">
 
-                <div class="row align-items-center  m-5">
+                <div class="row align-items-center mb-4">
                     <div class="col">
                         <h4>Tarefas</h4>
                     </div>
@@ -22,7 +22,7 @@
                     <thead class="table-dark">
                         <tr>
                             <th class="w-50">Tarefa</th>
-                            <th class="w-25 text-centar">Status</th>
+                            <th class="w-25 text-center">Status</th>
                             <th></th>
                         </tr>
                     </thead>

@@ -30,5 +30,6 @@ Route::middleware('CheckLogin')->group(function () {
 
    //tasks
    Route::get('/new_task', [Main::class, 'new_task'])->name('new_task');
-   Route::get('/new_task_submit', [Main::class, 'new_task_submit'])->name('new_task_submit');
+   Route::post('/new_task_submit', [Main::class, 'new_task_submit'])->name('new_task_submit');
 });
+

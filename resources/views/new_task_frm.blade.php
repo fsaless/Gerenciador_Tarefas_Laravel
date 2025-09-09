@@ -7,21 +7,21 @@
             <div class="col">
                <h4>Nova Tarefa</h4>
                <hr>
-               <form action="{{route('new_task_submit')}}" method="POST">
+               <form action=" {{ route('new_task_submit') }} " method="POST">
                 @csrf
                 <div class="mb-3">
                     <label for="text_task_name" class="form-label">Nome da Tarefa</label>
                     <input type="text" class="form-control" id="text_task_name" name="text_task_name" class="form-control" placeholder="Nome da Tarefa" required value="{{old('text_task_name')}}">
                     @error('text_task_name')
-                        <div class="text-danger mt-2">{{$error->get('text_task_name')[0]}}</div> 
+                        <div class="text-danger mt-2">{{ $message }}</div> 
                     @enderror
                 </div>
                 
                 <div class="mb-3">
                     <label for="text_task_description" class="form-label">Descrição</label>
-                    <textarea name="text_task_description" id="text_task_description" class="form-control"  rows="5">{{old('text_task_description')}}</textarea>
+                    <textarea name="text_task_description" id="text_task_description" class="form-control"  rows="5" required>{{old('text_task_description')}}</textarea>
                     @error('text_task_description')
-                        <div class="text-danger mt-2">{{$error->get('text_task_description')[0]}}</div> 
+                        <div class="text-danger mt-2">{{ $message }}</div> 
                     @enderror
                 </div>
 
@@ -31,6 +31,14 @@
                 </div>
 
                </form>
+               
+               @if(@session()->has('task_error'))
+                    <div class="alert alert-danger text-center p-1">
+                        {{session()->get('task_error')}}
+                    </div>
+                   
+               @endsession
+
             </div>
         </div>
     </div>
