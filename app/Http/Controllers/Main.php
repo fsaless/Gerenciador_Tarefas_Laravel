@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\TaskModel;
 use App\Models\UserModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class Main extends Controller
@@ -14,6 +15,7 @@ class Main extends Controller
 
       $data = [
          'title' => 'Gestor de Tarefas',
+         'datatables' => true,
          'tasks' => $this->_get_tasks() // Exemplo de obtenção de tarefas
       ];
       return view('main', $data);
@@ -135,14 +137,183 @@ class Main extends Controller
       } else {
          return redirect()->route('new_task')->withInput()->with('task_error', 'Erro ao salvar a tarefa');
       }
-
    }
+
+   public function edit_task($id)
+   {
+      //descriptografa o id
+      try {
+         $id = Crypt::decrypt($id);
+      } catch (\Exception $e) {
+         return redirect()->route('index')->with('task_error', 'ID inválido');
+      }
+
+      //obtem a tarefa
+      $model = new TaskModel();
+      $task = $model->where('id', '=', $id)
+         ->first();
+
+      if (!$task) {
+         return redirect()->route('index');
+      }
+
+      $data = [
+         'title' => 'Editar Tarefa',
+         'task' => $task
+      ];
+      return view('edit_task_frm', $data);
+   }
+
+   public function edit_task_submit(Request $request)
+   {
+      $request->validate(
+         [
+            'text_task_name' => 'required|min:3|max:200',
+            'text_task_description' => 'required|min:3|max:1000',
+            'text_task_status' => 'required',
+         ],
+         [
+            'text_task_name.required' => 'O campo Nome da Tarefa é obrigatório',
+            'text_task_name.min' => 'O campo Nome da Tarefa deve ter no mínimo 3 caracteres',
+            'text_task_name.max' => 'O campo Nome da Tarefa deve ter no máximo 200 caracteres',
+            'text_task_description.required' => 'O campo Descrição é obrigatório',
+            'text_task_description.min' => 'O campo Descrição deve ter no mínimo 3 caracteres',
+            'text_task_description.max' => 'O campo Descrição deve ter no máximo 1000 caracteres',
+
+            'text_task_status.required' => 'O campo Status da Tarefa é obrigatório',
+         ]
+      );
+
+      $id_task = null;
+
+      try {
+         $id_task = Crypt::decrypt($request->input('task_id'));
+      } catch (\Exception $e) {
+         return redirect()->route('index');
+      }
+
+      $task_name = $request->input('text_task_name');
+      $task_description = $request->input('text_task_description');
+      $task_status = $request->input('text_task_status');
+
+      //verifica se já existe tarefa com o mesmo nome para o usuário
+      $model = new TaskModel();
+      $task = $model->where('id_user', '=', session('id'))
+         ->where('task_name', '=', $task_name)
+         ->where('id', '!=', $id_task)
+         ->whereNull('deleted_at')
+         ->first();
+
+      if ($task) {
+         //tarefa já existe
+         return redirect()->route('edit_task', ['id' => Crypt::encrypt($id_task)])->with('task_error', 'Já existe uma tarefa com esse nome');
+      }
+
+      //atualiza a tarefa
+      $model->where('id', '=', $id_task)
+         ->update([
+            'task_name' => $task_name,
+            'task_description' => $task_description,
+            'task_status' => $task_status,
+            'updated_at' => date('Y-m-d H:i:s')
+         ]);
+
+      return redirect()->route('index');
+   }
+
+   public function delete_task($id)
+   {
+      //descriptografa o id
+      try {
+         $id = Crypt::decrypt($id);
+      } catch (\Exception $e) {
+         return redirect()->route('index');
+      }
+
+      //obtem a tarefa
+      $model = new TaskModel();
+      $task = $model->where('id', '=', $id)
+         ->first();
+
+      if (!$task) {
+         return redirect()->route('index');
+      }
+
+      $data = [
+         'title' => 'Excluir Tarefa',
+         'task' => $task
+      ];
+
+
+      return view('delete_task', $data);
+   }
+
+   public function delete_task_confirm($id)
+   {
+      //descriptografa o id
+      try {
+         $id = Crypt::decrypt($id);
+      } catch (\Exception $e) {
+         return redirect()->route('index');
+      }
+
+      //obtem a tarefa
+      $model = new TaskModel();
+      $model->where('id', '=', $id)
+         ->update([
+            'deleted_at' => date('Y-m-d H:i:s')
+         ]);
+   
+      //exclui a tarefa (soft delete)
+
+      return redirect()->route('index');
+   }
+   
+
+ 
+
 
    //metodo privado para obter tarefas
    private function _get_tasks()
    {
       // Exemplo de obtenção de tarefas do banco de dados
       $model = new TaskModel();
-      return $model->where('id_user', '=', session()->get('id'))->whereNull('deleted_at')->get();
+      $tasks = $model->where('id_user', '=', session()->get('id'))
+         ->whereNull('deleted_at')
+         ->get(); // Obtém as tarefas com base na consulta
+
+      $collection = [];
+      foreach ($tasks as $task) {
+         // Corrigindo os links de edição e exclusão
+         $link_edit = '<a href="' . route('edit_task', ['id' => Crypt::encrypt($task->id)]) . '" class="btn btn-secondary m-1 " ><i class="bi bi-pencil-square"></i></a>';
+         $link_delete = '<a href="' . route('delete_task', ['id' => Crypt::encrypt($task->id)]) . '" class="btn btn-secondary m-1"><i class="bi bi-trash"></i></a>';
+
+         // Adicionando as tarefas à coleção
+         $collection[] = [
+            "task_name" => $task->task_name,
+            "task_status" => $this->_status_name($task->task_status),
+            "task_actions" => $link_edit . $link_delete,
+         ];
+      }
+
+      return $collection; // Retorna a coleção de tarefas
+   }
+
+   private function _status_name($status)
+   {
+      // Definindo os status possíveis
+      $status_collection = [
+         'new' => 'Nova',
+         'in_progress' => 'Em Progresso',
+         'cancelled' => 'Cancelada',
+         'completed' => 'Concluída',
+      ];
+
+      // Verificando se o status existe como chave no array
+      if (key_exists($status, $status_collection)) {
+         return $status_collection[$status];
+      } else {
+         return 'Desconhecido'; // Retorna 'Desconhecido' se o status não for encontrado
+      }
    }
 }
