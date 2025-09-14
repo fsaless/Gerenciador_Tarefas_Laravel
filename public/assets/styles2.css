@@ -1,0 +1,117 @@
+/* Ajustes para o layout do título e da navegação */
+
+/* Ajuste na nav-class */
+.nav-class {
+    display: flex;
+    justify-content: flex-end;
+    /* Garante que o conteúdo ficará no final (à direita) */
+    align-items: center;
+    /* Alinha os itens verticalmente no centro */
+    gap: 15px;
+    /* Espaçamento entre o nome e o botão */
+    width: 100%;
+    /* Garante que o container ocupe toda a largura */
+}
+
+/* Ajustes no nome de usuário e no botão 'Sair' para telas pequenas */
+@media (max-width: 767px) {
+    .nav-class {
+        flex-direction: column;
+        /* Empilha os itens verticalmente */
+        align-items: center;
+        /* Centraliza os itens */
+        gap: 10px;
+        /* Reduz o espaço entre os itens */
+    }
+
+    /* Centraliza os itens da nav embaixo do título 'Gestor de Tarefas' */
+    .nav-class span,
+    .nav-class .btn {
+        width: 100%;
+        /* Garante que os itens ocupem toda a largura disponível */
+        text-align: center;
+        /* Centraliza o texto */
+        margin-bottom: 10px;
+        /* Espaço entre o nome do usuário e o botão */
+    }
+
+    /* Ajustes no botão 'Sair' */
+    .btn-outline-danger {
+        width: 50%;
+        /* Garante que o botão ocupe a largura total */
+        display: block;
+        /* Torna o botão um bloco, ocupando toda a largura */
+    }
+
+    /* Esconde o ícone de três pontos verticais em telas pequenas */
+    .nav-class .opacity-50 {
+        display: none;
+    }
+}
+
+/* Estilos para o título da tarefa */
+.task_title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #4774a8;
+}
+
+/* Ajustes para o comportamento dos elementos de pesquisa e botões */
+.search-elements {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Media Query para telas pequenas (smartphones) */
+@media (max-width: 767px) {
+    .text-tarefas {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .search-container,
+    .search-elements {
+        flex-direction: column;
+        /* Faz os elementos ficarem em coluna */
+        align-items: stretch;
+        /* Faz os itens esticarem para a largura total */
+    }
+
+    .btn-outline-primary {
+        width: 100%;
+        /* Faz com que o botão ocupe toda a largura da tela */
+        margin: 10px;
+        /* Espaçamento entre os elementos */
+    }
+
+    label {
+        margin-bottom: 5px;
+        margin-top: 10px;
+    }
+
+    /* Centralizar o botão 'Nova Tarefa' em telas pequenas */
+    .col.text-end,
+    .col.text-end.md-text-center {
+        
+        text-align: center;
+        /* Centraliza o conteúdo do botão */
+        width: 30%;
+        /* Garante que a coluna ocupe toda a largura disponível */
+    }
+
+    /* Ajustar o alinhamento do botão Nova Tarefa */
+    .btn-primary {
+        margin: 10px auto;
+        /* Adiciona margem automática para centralizar */
+        display: block;
+        /* Garante que o botão seja tratado como bloco */
+    }
+
+    .new {
+        flex-direction: column;
+        text-align: center;
+        align-items: center;
+    }
+
+}

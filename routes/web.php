@@ -38,6 +38,10 @@ Route::middleware('CheckLogin')->group(function () {
 
    //tasks delete
    Route::get('/delete_task/{id}', [Main::class, 'delete_task'])->name('delete_task');
-   Route::get('/delete_task_confirm/{id}', [Main::class, 'delete_task_confirm'])->name('delete_task_confirm');  
+   Route::get('/delete_task_confirm/{id}', [Main::class, 'delete_task_confirm'])->name('delete_task_confirm'); 
+   
+   //search
+   Route::post('/search_submit', [Main::class, 'search_submit'])->name('search_submit');
+   Route::get('/filter/{filter}', [Main::class, 'filter'])->name('filter');
 });
 

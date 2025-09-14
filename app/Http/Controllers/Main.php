@@ -16,8 +16,30 @@ class Main extends Controller
       $data = [
          'title' => 'Gestor de Tarefas',
          'datatables' => true,
-         'tasks' => $this->_get_tasks() // Exemplo de obtenção de tarefas
       ];
+
+      if (session('search')) {
+         $data['search'] = session('search');
+         $data['tasks'] = $this->_get_tasks(session('tasks'));
+
+         session()->forget('search');
+         session()->forget('tasks');
+      } else if (session('filter')) {
+
+         $data['filter'] = session('filter');
+         $data['tasks'] = $this->_get_tasks(session('tasks'));
+
+         session()->forget('filter');
+         session()->forget('tasks');
+      } else {
+         $model = new TaskModel();
+         $tasks = $model->where('id_user', '=', session('id'))
+            ->where('task_status', '!=', 'cancelled')
+            ->whereNull('deleted_at')
+            ->get(); // Obtém as tarefas com base na consulta
+         $data['tasks'] = $this->_get_tasks($tasks);
+      }
+
       return view('main', $data);
    }
 
@@ -263,24 +285,71 @@ class Main extends Controller
          ->update([
             'deleted_at' => date('Y-m-d H:i:s')
          ]);
-   
+
       //exclui a tarefa (soft delete)
 
       return redirect()->route('index');
    }
-   
 
- 
+   public function search_submit(Request $request)
+   {
+      $search = $request->input('text_search');
+
+      $model = new TaskModel();
+      if ($search == '') {
+         $tasks = $model->where('id_user', '=', session('id'))
+             ->where('task_status', '!=', 'cancelled')
+            ->whereNull('deleted_at')
+            ->get();
+      } else {
+         $tasks = $model->where('id_user', '=', session()->get('id'))
+            ->whereNull('deleted_at')
+            ->where('task_status', '!=', 'cancelled')
+            ->where('task_name', 'like', '%' . $search . '%')
+            ->orWhere('task_description', 'like', '%' . $search . '%')
+            ->get();
+      }
+
+      session()->put('tasks', $tasks);
+      session()->put('search', $search);
+
+      return redirect()->route('index');
+   }
+
+   public function filter($status)
+   {
+      try {
+         $status = Crypt::decrypt($status);
+      } catch (\Exception $e) {
+         return redirect()->route('index');
+      }
+
+      $model = new TaskModel();
+      if ($status == 'all') {
+         $tasks = $model->where('id_user', '=', session('id'))
+            ->where('task_status', '!=', 'cancelled')
+            ->whereNull('deleted_at')
+            ->get();
+      } else {
+         $tasks = $model->where('id_user', '=', session('id'))
+            ->where('task_status', '=', $status)
+            ->whereNull('deleted_at')
+            ->get();
+      }
+
+      session()->put('tasks', $tasks);
+      session()->put('filter', $status);
+
+      return redirect()->route('index');
+   }
+
 
 
    //metodo privado para obter tarefas
-   private function _get_tasks()
+   private function _get_tasks($tasks)
    {
       // Exemplo de obtenção de tarefas do banco de dados
-      $model = new TaskModel();
-      $tasks = $model->where('id_user', '=', session()->get('id'))
-         ->whereNull('deleted_at')
-         ->get(); // Obtém as tarefas com base na consulta
+
 
       $collection = [];
       foreach ($tasks as $task) {
@@ -289,8 +358,11 @@ class Main extends Controller
          $link_delete = '<a href="' . route('delete_task', ['id' => Crypt::encrypt($task->id)]) . '" class="btn btn-secondary m-1"><i class="bi bi-trash"></i></a>';
 
          // Adicionando as tarefas à coleção
+
+
          $collection[] = [
-            "task_name" => $task->task_name,
+            // "task_name" => $task->task_name,
+            "task_name" => '<span class="task_title">' . $task->task_name . '</span><br><small class="opacity-50">' . $task->task_description . '</small>',
             "task_status" => $this->_status_name($task->task_status),
             "task_actions" => $link_edit . $link_delete,
          ];
@@ -311,9 +383,32 @@ class Main extends Controller
 
       // Verificando se o status existe como chave no array
       if (key_exists($status, $status_collection)) {
-         return $status_collection[$status];
+         // Retorna a span com a classe de status gerada pela função _status_badge
+         return '<span class="' . $this->_status_badge($status) . '">' . $status_collection[$status] . '</span>';
       } else {
-         return 'Desconhecido'; // Retorna 'Desconhecido' se o status não for encontrado
+         // Retorna o status desconhecido
+         return '<span class="' . $this->_status_badge('Desconhecido') . '">Desconhecido</span>';
+      }
+   }
+
+   private function _status_badge($status)
+   {
+      // Definindo os status possíveis e suas respectivas classes
+      $status_collection = [
+         'new' => 'bg-primary',
+         'in_progress' => 'bg-success',
+         'cancelled' => 'bg-danger',
+         'completed' => 'bg-secondary',
+         'Desconhecido' => 'bg-dark', // Para o status "Desconhecido"
+      ];
+
+      // Verificando se o status existe como chave no array
+      if (key_exists($status, $status_collection)) {
+         // Retorna a classe correspondente ao status
+         return 'badge ' . $status_collection[$status];
+      } else {
+         // Caso não encontre o status, retorna a classe de badge padrão
+         return 'badge bg-secondary';
       }
    }
 }
