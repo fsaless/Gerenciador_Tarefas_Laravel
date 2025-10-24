@@ -21,6 +21,10 @@ Route::middleware('CheckLogout')->group(function () {
    //Routes that do not require authentication
    Route::get('/login', [Main::class, 'login'])->name('login');
    Route::post('/login_submit', [Main::class, 'login_submit'])->name('login_submit');
+   Route::get('/new_user', [Main::class, 'new_user'])->name('new_user');
+   Route::get('/new_user_submit', [Main::class, 'new_user_submit'])->name('new_user_submit');
+   Route::get('/new_pswd', [Main::class, 'new_pswd'])->name('new_pswd');
+   Route::post('/new_pswd_submit', [Main::class, 'new_pswd_submit'])->name('new_pswd_submit');
 });
 
 Route::middleware('CheckLogin')->group(function () {

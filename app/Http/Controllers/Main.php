@@ -298,7 +298,7 @@ class Main extends Controller
       $model = new TaskModel();
       if ($search == '') {
          $tasks = $model->where('id_user', '=', session('id'))
-             ->where('task_status', '!=', 'cancelled')
+            ->where('task_status', '!=', 'cancelled')
             ->whereNull('deleted_at')
             ->get();
       } else {
@@ -343,7 +343,53 @@ class Main extends Controller
       return redirect()->route('index');
    }
 
+   public function new_user()
+   {
+      $data = [
+         'title' => 'Criar conta'
+      ];
+      return view('cad_user_frm', $data);
+   }
+   public function new_user_submit(Request $request)
+   {
+      $request->validate(
+         [
+            'text_username' => 'required|min:3',
+            'text_password' => 'required|min:3'
+         ],
+         [
+            'text_username.required' => 'O campo Usuário é obrigatório',
+            'text_username.min' => 'O campo deve ter no mínimo 3 caracteres',
+            'text_password.required' => 'O campo Senha é obrigatório',
+            'text_password.min' => 'O campo deve ter no mínimo 3 caracteres'
+         ]
+      );
 
+      $username = $request->input('text_username');
+      $password = $request->input('text_password');
+
+      $model = new UserModel();
+      $user = $model->where('username', '=', $username)
+         ->whereNull('deleted_at')
+         ->first();
+
+      if ($user) {
+         //verifica se senha está 
+         if (password_verify($password, $user->password)) {
+            // Autenticação bem-sucedida
+            $session_data = [
+               'id' => $user->id,
+               'username' => $user->username,
+            ];
+
+            session()->put($session_data);
+            return redirect()->route('index');
+         }
+      }
+
+      //login invalido
+      return redirect()->route('login')->withInput()->with('login_error', 'Login inválido');
+   }
 
    //metodo privado para obter tarefas
    private function _get_tasks($tasks)
