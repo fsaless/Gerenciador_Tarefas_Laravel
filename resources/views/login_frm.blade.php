@@ -27,16 +27,7 @@
                 <div class="mb-3">
                     <button type="submit" class="btn btn-dark w-100">Entrar</button>
                 </div>
-
-                <div class=" mt-4 text-center flex-column " >
-                    <div>
-                        <a href="{{route('new_user')}}" class="text-white text-decoration-none links-login">Criar uma conta</a>
-                    </div>
-
-                    <div>
-                        <a href="" class="text-white text-decoration-none links-login">Esqueci a senha</a>
-                    </div>
-                </div>
+                
 
                 @if (session()->has('login_error'))
                     <div class="aler alert-danger text-center p-1">
